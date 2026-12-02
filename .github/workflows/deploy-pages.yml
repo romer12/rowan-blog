@@ -1,0 +1,62 @@
+name: Deploy to GitHub Pages
+
+# 推送 main 或手动触发时：先构建，再发布 site/ 到 GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# GITHUB_TOKEN 权限：读仓库、写 Pages、用 OIDC 换取部署凭证
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只允许一个部署任务，排队而非取消，避免发布到一半被打断
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 构建
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # 项目零依赖：markdown-it 与 highlight.js 已放在 vendor/，无需 npm install
+      - name: 生成静态站点
+        run: node build-site.mjs
+
+      - name: 校验产物
+        run: |
+          test -f site/index.html || { echo "::error::缺少 site/index.html，构建异常"; exit 1; }
+          echo "页面总数：$(find site -maxdepth 1 -name '*.html' | wc -l)"
+          echo "文章页数：$(find site -maxdepth 1 -name 'post-*.html' | wc -l)"
+          test -f site/.nojekyll || touch site/.nojekyll
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+
+      - name: 上传产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: 部署
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

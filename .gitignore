@@ -1,0 +1,75 @@
+# blog-me — 提交到 GitHub 时的忽略规则
+#
+# 以下文件必须保留在仓库中（不要加入忽略）：
+#   build-site.mjs / site-data.js   构建脚本与唯一数据源
+#   vendor/*.min.js                 构建期 UMD 依赖：markdown-it + highlight.js，
+#                                   已本地化，clone 后零安装；生成的 HTML 不引用它们
+#   site/                           构建产物（25 个静态页 + assets/）
+#                                   纳入版本管理便于直接预览与部署；注意 GitHub Pages
+#                                   只认仓库根目录或 /docs，site/ 需配合 Actions
+#                                   或 gh-pages 分支部署（不能只改 Pages 的 Source）
+#   SSR-ASSET-HASHING-PLAN.md       项目设计思路与后端 / SSR 对接文档
+#
+# 如果只想提交源码、改用 CI 构建，把 site/ 加进下面的「构建输出」分组即可。
+
+# --- 操作系统 / 编辑器 ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.sublime-*
+
+# --- Node（本项目无 package.json，防止后续安装依赖产生噪声） ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.yarn/
+.pnpm-store/
+
+# --- Python（本地用 python -m http.server 预览） ---
+__pycache__/
+*.py[cod]
+
+# --- 日志 / 缓存 / 临时文件 ---
+*.log
+.cache/
+.tmp/
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
+
+# --- 环境变量与密钥 ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+GITHUB-PAGES.md
+
+# --- 构建输出占位（本项目实际产物在 site/，已纳入版本管理） ---
+dist/
+build/
+out/
+coverage/
+
+# --- 本地预览 / 调试截图 ---
+.screenshots/
+
+# --- WorkBuddy 本地会话数据（对话记忆与工作日志，仅本地使用） ---
+.workbuddy/
+
+# --- 与本项目无关的外部资料 ---
+frontend-design/
+
+# --- 本地服务器空配置占位（0 字节，无需入库） ---
+.htaccess
+nginx.htaccess
