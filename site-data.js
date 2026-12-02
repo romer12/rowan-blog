@@ -64,7 +64,7 @@ export const STATIC_DATA = {
     // envId 填上才启用；留空则沿用上面的 comments 假数据，渲染原来的静态评论区。
     // 部署云函数与 envId 取值步骤见 GITHUB-PAGES.md「5. 接入 Twikoo 评论」。
     twikoo: {
-        envId: '',     // Vercel 环境填完整地址，含协议，如 'https://twikoo.example.com'
+        envId: 'https://twikoo-blog-eight.vercel.app',     // Vercel 环境填完整地址，含协议，如 'https://twikoo.example.com'
         lang: 'zh-CN'  // 评论区语言
     }
 };

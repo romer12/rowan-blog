@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>浏览器渲染原理深度解析：从 URL 到像素的完整旅程 · Rowan</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand-slot">
+      <a class="logo" href="index.html"><span class="logo-mark">R</span> Rowan</a>
+      <a class="header-author" href="about.html" aria-hidden="true" tabindex="-1"><span class="header-author-avatar">R</span><span class="header-author-name">Rowan</span></a>
+    </div>
+    <div class="header-title" id="headerTitle" aria-hidden="true"><span class="header-title-text">浏览器渲染原理深度解析：从 URL 到像素的完整旅程</span></div>
+    <nav class="nav" id="siteNav"><a href="index.html" class="nav-link">首页</a><a href="tags.html" class="nav-link">标签</a><a href="archives.html" class="nav-link">归档</a><a href="links.html" class="nav-link">友链</a><a href="about.html" class="nav-link">关于</a></nav>
+    <button class="menu-toggle" aria-label="打开菜单" aria-expanded="false">
+    <svg class="menu-icon-open" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    <svg class="menu-icon-close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+    <button class="theme-toggle" aria-label="切换主题">◐</button>
+    <a href="login.html" class="auth-btn" id="authBtn" title="登录 / 注册" style="display:none;"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>登录</span></a>
+    <div class="user-menu" id="userMenu" hidden style="display:none;">
+      <button type="button" class="user-avatar" id="userAvatar" aria-haspopup="true" aria-label="用户菜单"></button>
+      <div class="user-dropdown" role="menu">
+        <div class="user-dropdown-head" id="userMenuName"></div>
+        <a href="write.html" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>写文章</span></a>
+        <a href="manage.html" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>文章管理</span></a>
+        <a href="profile.html" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>个人资料</span></a>
+        <button type="button" role="menuitem" data-logout-menu><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg><span>退出登录</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="wrap detail-layout"><div class="content-col detail-content">
+    <article class="post-detail">
+      <a href="index.html" class="back-link"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m11 6-6 6 6 6"></path></svg><span>返回列表</span></a>
+      <h1 class="post-title">浏览器渲染原理深度解析：从 URL 到像素的完整旅程</h1>
+      <div class="post-info">
+        <span>BlogMe Author</span><span class="dot">·</span>
+        <span>2026年11月25日</span><span class="dot">·</span>
+        <span>301 阅读</span>
+      </div>
+      <p class="post-lead">一篇把导航、解析、布局、绘制、合成讲透的长文，包含 30 余个层级标题，专门用来检验多级目录的渲染与滚动同步效果。</p>
+      <div class="post-content"><h2 id="md-heading-1">第一章：从输入 URL 开始</h2>
+<p>当你在地址栏敲下回车，浏览器要做的事情远比想象中多。这一章先把整个流程串起来，后面再逐段拆开。</p>
+<h3 id="md-heading-2">1.1 导航流程总览</h3>
+<h4 id="md-heading-3">1.1.1 URL 解析</h4>
+<p>浏览器先判断输入是搜索词还是 URL，然后补齐协议、解析出 host、path、port 等信息。</p>
+<h4 id="md-heading-4">1.1.2 DNS 查询</h4>
+<p>依次查浏览器缓存、系统缓存、hosts 文件、递归 DNS 服务器，拿到 IP 地址。</p>
+<h4 id="md-heading-5">1.1.3 TCP 与 TLS</h4>
+<p>三次握手建立连接，HTTPS 还要完成 TLS 握手交换密钥。</p>
+<pre><code class="language-text"><div class="code-block" data-language="text"><pre><code class="hljs">DNS -&gt; TCP 三次握手 -&gt; TLS 握手 -&gt; HTTP 请求 -&gt; 响应
+</code></pre></div></code></pre>
+<h3 id="md-heading-6">1.2 响应处理</h3>
+<h4 id="md-heading-7">1.2.1 状态码与缓存</h4>
+<p>200、304、301、404 这些状态码决定了后续是解析内容还是走缓存。</p>
+<h4 id="md-heading-8">1.2.2 内容编码</h4>
+<p>gzip / br 压缩在传输层解压，这一步通常透明但会影响首字节时间。</p>
+<h2 id="md-heading-9">第二章：HTML 解析与 DOM 构建</h2>
+<h3 id="md-heading-10">2.1 字节到字符</h3>
+<h4 id="md-heading-11">2.1.1 解码</h4>
+<p>根据 Content-Type 或 meta charset 把字节流解码成字符串。</p>
+<h4 id="md-heading-12">2.1.2 分词</h4>
+<p>分词器把字符串切成 token，比如 <code>&lt;div&gt;</code>、<code>&lt;/div&gt;</code>、属性、文本节点。</p>
+<h3 id="md-heading-13">2.2 树构建</h3>
+<h4 id="md-heading-14">2.2.1 DOM 树</h4>
+<p>token 依次入栈形成 DOM 树，遇到 script 可能阻塞解析。</p>
+<h4 id="md-heading-15">2.2.2 CSSOM 树</h4>
+<p>CSS 同样被解析成树状结构，样式计算时会做层叠与继承。</p>
+<h3 id="md-heading-16">2.3 阻塞与优化</h3>
+<h4 id="md-heading-17">2.3.1 关键渲染路径</h4>
+<p>DOM 和 CSSOM 都构建完才能进入渲染树，任何一环慢都会拖慢首屏。</p>
+<h4 id="md-heading-18">2.3.2 defer 与 async</h4>
+<pre><code class="language-html"><div class="code-block" data-language="html"><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;a.js&quot;</span> <span class="hljs-attr">defer</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;b.js&quot;</span> <span class="hljs-attr">async</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+</code></pre></div></code></pre>
+<h2 id="md-heading-19">第三章：渲染树与布局</h2>
+<h3 id="md-heading-20">3.1 渲染树构建</h3>
+<h4 id="md-heading-21">3.1.1 可见性过滤</h4>
+<p>display:none 的节点不进渲染树，visibility:hidden 的会进但不绘制。</p>
+<h4 id="md-heading-22">3.1.2 伪元素</h4>
+<p>::before / ::after 会作为节点参与渲染树构建。</p>
+<h3 id="md-heading-23">3.2 布局计算</h3>
+<h4 id="md-heading-24">3.2.1 盒模型</h4>
+<p>content、padding、border、margin 共同决定元素占据的空间。</p>
+<h4 id="md-heading-25">3.2.2 布局模式</h4>
+<p>普通流、浮动、Flex、Grid 各自的布局算法不同，代价也不同。</p>
+<h3 id="md-heading-26">3.3 重排与重绘</h3>
+<h4 id="md-heading-27">3.3.1 触发重排的操作</h4>
+<ul>
+<li>读写 offsetWidth / scrollTop</li>
+<li>改变窗口尺寸</li>
+<li>增删 DOM 节点</li>
+</ul>
+<h4 id="md-heading-28">3.3.2 如何减少</h4>
+<p>批量读写、使用 transform 代替 top、用 DocumentFragment。</p>
+<h2 id="md-heading-29">第四章：绘制与合成</h2>
+<h3 id="md-heading-30">4.1 绘制阶段</h3>
+<h4 id="md-heading-31">4.1.1 绘制顺序</h4>
+<p>背景、边框、文字、阴影按顺序绘制，层叠上下文决定前后关系。</p>
+<h4 id="md-heading-32">4.1.2 图层提升</h4>
+<p>会创建独立图层的属性：transform、opacity、will-change、position:fixed。</p>
+<h3 id="md-heading-33">4.2 合成阶段</h3>
+<h4 id="md-heading-34">4.2.1 合成线程</h4>
+<p>合成线程在不阻塞主线程的情况下把图层合成最终图像。</p>
+<h4 id="md-heading-35">4.2.2 GPU 加速</h4>
+<p>transform 和 opacity 动画可以完全在合成线程完成，不触发重排重绘。</p>
+<pre><code class="language-css"><div class="code-block" data-language="css"><pre><code class="hljs"><span class="hljs-selector-class">.box</span> {
+  <span class="hljs-attribute">transition</span>: transform .<span class="hljs-number">3s</span>;
+  <span class="hljs-attribute">will-change</span>: transform;
+}
+</code></pre></div></code></pre>
+<h2 id="md-heading-36">第五章：性能指标</h2>
+<h3 id="md-heading-37">5.1 Core Web Vitals</h3>
+<h4 id="md-heading-38">5.1.1 LCP</h4>
+<p>最大内容绘制，衡量加载速度，良好阈值 2.5 秒以内。</p>
+<h4 id="md-heading-39">5.1.2 INP</h4>
+<p>交互到下一次绘制，衡量响应性，良好阈值 200 毫秒以内。</p>
+<h4 id="md-heading-40">5.1.3 CLS</h4>
+<p>累积布局偏移，衡量视觉稳定性，良好阈值 0.1 以内。</p>
+<h3 id="md-heading-41">5.2 采集方式</h3>
+<h4 id="md-heading-42">5.2.1 PerformanceObserver</h4>
+<pre><code class="language-js"><div class="code-block" data-language="js"><pre><code class="hljs"><span class="hljs-keyword">const</span> po = <span class="hljs-keyword">new</span> <span class="hljs-title class_">PerformanceObserver</span>(<span class="hljs-function">(<span class="hljs-params">list</span>) =&gt;</span> {
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> entry <span class="hljs-keyword">of</span> list.<span class="hljs-title function_">getEntries</span>()) <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(entry);
+});
+po.<span class="hljs-title function_">observe</span>({ <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;largest-contentful-paint&#x27;</span> });
+</code></pre></div></code></pre>
+<h4 id="md-heading-43">5.2.2 实验室与现场数据</h4>
+<p>Lighthouse 是实验室数据，Web Vitals 上报才是真实用户体验。</p>
+<h2 id="md-heading-44">第六章：实战优化清单</h2>
+<h3 id="md-heading-45">6.1 加载阶段</h3>
+<h4 id="md-heading-46">6.1.1 压缩与 CDN</h4>
+<p>静态资源上 CDN，开启 Brotli 压缩和长缓存。</p>
+<h4 id="md-heading-47">6.1.2 图片优化</h4>
+<p>WebP/AVIF 格式、响应式 srcset、懒加载。</p>
+<h3 id="md-heading-48">6.2 渲染阶段</h3>
+<h4 id="md-heading-49">6.2.1 Critical CSS</h4>
+<p>首屏关键样式内联，其余异步加载。</p>
+<h4 id="md-heading-50">6.2.2 虚拟列表</h4>
+<p>长列表只渲染可视区域，避免一次性创建上万个节点。</p>
+<h3 id="md-heading-51">6.3 交互阶段</h3>
+<h4 id="md-heading-52">6.3.1 防抖与节流</h4>
+<p>高频事件用防抖或节流控制执行频率。</p>
+<h4 id="md-heading-53">6.3.2 时间切片</h4>
+<p>把长任务拆成多个小任务，用 requestIdleCallback 或 scheduler。</p>
+<h2 id="md-heading-54">结语</h2>
+<p>理解渲染原理不是为了背流程，而是当性能出问题时知道该往哪里看。</p>
+</div>
+      <div class="detail-tags"><a class="post-tag" href="tag-frontend.html" title="查看标签 前端"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 12 22l-9-9V3h10l7.59 7.59a2 2 0 0 1 0 2.82Z"/><circle cx="7.5" cy="7.5" r="1"/></svg>前端</a><a class="post-tag" href="tag-browser.html" title="查看标签 浏览器"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 12 22l-9-9V3h10l7.59 7.59a2 2 0 0 1 0 2.82Z"/><circle cx="7.5" cy="7.5" r="1"/></svg>浏览器</a><a class="post-tag" href="tag-performance.html" title="查看标签 性能优化"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 12 22l-9-9V3h10l7.59 7.59a2 2 0 0 1 0 2.82Z"/><circle cx="7.5" cy="7.5" r="1"/></svg>性能优化</a></div>
+    </article>
+    <nav class="post-nav">
+    <span class="post-nav-item placeholder"></span>
+    <a class="post-nav-item next" href="post-modern-frontend-engineering.html"><span class="post-nav-label"><span>下一篇</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span><span class="post-nav-title">从零构建现代前端工程体系：一份完整实践指南</span></a>
+  </nav>
+    <section class="comments-panel">
+      <section class="comments-section twikoo-section">
+    <h2 class="section-title">评论</h2>
+    <div id="tcomment" class="twikoo-wrap"></div>
+    <script src="https://cdn.jsdelivr.net/npm/twikoo@2.0.19/dist/twikoo.min.js"></script>
+    <script>twikoo.init({"envId":"https://twikoo-blog-eight.vercel.app","el":"#tcomment","path":"post-browser-rendering-deep-dive","lang":"zh-CN"});</script>
+  </section>
+    </section>
+  </div>
+  <aside class="sidebar">
+    
+    
+    <nav class="widget toc-widget">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>目录</h3>
+    <div class="toc-content">
+      <div class="toc-indicator" aria-hidden="true"><div class="toc-indicator-line"></div><div class="toc-indicator-active"></div></div>
+      <ul><li class="toc-level-2" data-level="2"><a href="#md-heading-1" data-target="md-heading-1">第一章：从输入 URL 开始</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-2" data-target="md-heading-2">1.1 导航流程总览</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-3" data-target="md-heading-3">1.1.1 URL 解析</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-4" data-target="md-heading-4">1.1.2 DNS 查询</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-5" data-target="md-heading-5">1.1.3 TCP 与 TLS</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-6" data-target="md-heading-6">1.2 响应处理</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-7" data-target="md-heading-7">1.2.1 状态码与缓存</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-8" data-target="md-heading-8">1.2.2 内容编码</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-9" data-target="md-heading-9">第二章：HTML 解析与 DOM 构建</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-10" data-target="md-heading-10">2.1 字节到字符</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-11" data-target="md-heading-11">2.1.1 解码</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-12" data-target="md-heading-12">2.1.2 分词</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-13" data-target="md-heading-13">2.2 树构建</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-14" data-target="md-heading-14">2.2.1 DOM 树</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-15" data-target="md-heading-15">2.2.2 CSSOM 树</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-16" data-target="md-heading-16">2.3 阻塞与优化</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-17" data-target="md-heading-17">2.3.1 关键渲染路径</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-18" data-target="md-heading-18">2.3.2 defer 与 async</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-19" data-target="md-heading-19">第三章：渲染树与布局</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-20" data-target="md-heading-20">3.1 渲染树构建</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-21" data-target="md-heading-21">3.1.1 可见性过滤</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-22" data-target="md-heading-22">3.1.2 伪元素</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-23" data-target="md-heading-23">3.2 布局计算</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-24" data-target="md-heading-24">3.2.1 盒模型</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-25" data-target="md-heading-25">3.2.2 布局模式</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-26" data-target="md-heading-26">3.3 重排与重绘</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-27" data-target="md-heading-27">3.3.1 触发重排的操作</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-28" data-target="md-heading-28">3.3.2 如何减少</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-29" data-target="md-heading-29">第四章：绘制与合成</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-30" data-target="md-heading-30">4.1 绘制阶段</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-31" data-target="md-heading-31">4.1.1 绘制顺序</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-32" data-target="md-heading-32">4.1.2 图层提升</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-33" data-target="md-heading-33">4.2 合成阶段</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-34" data-target="md-heading-34">4.2.1 合成线程</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-35" data-target="md-heading-35">4.2.2 GPU 加速</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-36" data-target="md-heading-36">第五章：性能指标</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-37" data-target="md-heading-37">5.1 Core Web Vitals</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-38" data-target="md-heading-38">5.1.1 LCP</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-39" data-target="md-heading-39">5.1.2 INP</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-40" data-target="md-heading-40">5.1.3 CLS</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-41" data-target="md-heading-41">5.2 采集方式</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-42" data-target="md-heading-42">5.2.1 PerformanceObserver</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-43" data-target="md-heading-43">5.2.2 实验室与现场数据</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-44" data-target="md-heading-44">第六章：实战优化清单</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-45" data-target="md-heading-45">6.1 加载阶段</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-46" data-target="md-heading-46">6.1.1 压缩与 CDN</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-47" data-target="md-heading-47">6.1.2 图片优化</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-48" data-target="md-heading-48">6.2 渲染阶段</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-49" data-target="md-heading-49">6.2.1 Critical CSS</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-50" data-target="md-heading-50">6.2.2 虚拟列表</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-51" data-target="md-heading-51">6.3 交互阶段</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-52" data-target="md-heading-52">6.3.1 防抖与节流</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-53" data-target="md-heading-53">6.3.2 时间切片</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-54" data-target="md-heading-54">结语</a></li></ul>
+    </div>
+  </nav>
+  </aside></main>
+<footer class="site-footer"><div class="wrap">Rowan · 内容优先，结构清晰 · 静态站点</div></footer>
+
+<button class="mobile-toc-btn" id="mobileTocBtn" aria-label="文章目录">
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1" fill="currentColor" stroke="none"/></svg>
+</button>
+<div class="mobile-toc-modal" id="mobileTocModal">
+  <div class="mobile-toc-panel">
+    <div class="mobile-toc-head"><h3>文章目录</h3><button class="mobile-toc-close" id="mobileTocClose" aria-label="关闭">✕</button></div>
+    <div class="toc-content">
+      <div class="toc-indicator" aria-hidden="true"><div class="toc-indicator-line"></div><div class="toc-indicator-active"></div></div>
+      <ul><li class="toc-level-2" data-level="2"><a href="#md-heading-1" data-target="md-heading-1">第一章：从输入 URL 开始</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-2" data-target="md-heading-2">1.1 导航流程总览</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-3" data-target="md-heading-3">1.1.1 URL 解析</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-4" data-target="md-heading-4">1.1.2 DNS 查询</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-5" data-target="md-heading-5">1.1.3 TCP 与 TLS</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-6" data-target="md-heading-6">1.2 响应处理</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-7" data-target="md-heading-7">1.2.1 状态码与缓存</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-8" data-target="md-heading-8">1.2.2 内容编码</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-9" data-target="md-heading-9">第二章：HTML 解析与 DOM 构建</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-10" data-target="md-heading-10">2.1 字节到字符</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-11" data-target="md-heading-11">2.1.1 解码</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-12" data-target="md-heading-12">2.1.2 分词</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-13" data-target="md-heading-13">2.2 树构建</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-14" data-target="md-heading-14">2.2.1 DOM 树</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-15" data-target="md-heading-15">2.2.2 CSSOM 树</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-16" data-target="md-heading-16">2.3 阻塞与优化</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-17" data-target="md-heading-17">2.3.1 关键渲染路径</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-18" data-target="md-heading-18">2.3.2 defer 与 async</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-19" data-target="md-heading-19">第三章：渲染树与布局</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-20" data-target="md-heading-20">3.1 渲染树构建</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-21" data-target="md-heading-21">3.1.1 可见性过滤</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-22" data-target="md-heading-22">3.1.2 伪元素</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-23" data-target="md-heading-23">3.2 布局计算</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-24" data-target="md-heading-24">3.2.1 盒模型</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-25" data-target="md-heading-25">3.2.2 布局模式</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-26" data-target="md-heading-26">3.3 重排与重绘</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-27" data-target="md-heading-27">3.3.1 触发重排的操作</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-28" data-target="md-heading-28">3.3.2 如何减少</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-29" data-target="md-heading-29">第四章：绘制与合成</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-30" data-target="md-heading-30">4.1 绘制阶段</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-31" data-target="md-heading-31">4.1.1 绘制顺序</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-32" data-target="md-heading-32">4.1.2 图层提升</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-33" data-target="md-heading-33">4.2 合成阶段</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-34" data-target="md-heading-34">4.2.1 合成线程</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-35" data-target="md-heading-35">4.2.2 GPU 加速</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-36" data-target="md-heading-36">第五章：性能指标</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-37" data-target="md-heading-37">5.1 Core Web Vitals</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-38" data-target="md-heading-38">5.1.1 LCP</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-39" data-target="md-heading-39">5.1.2 INP</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-40" data-target="md-heading-40">5.1.3 CLS</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-41" data-target="md-heading-41">5.2 采集方式</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-42" data-target="md-heading-42">5.2.1 PerformanceObserver</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-43" data-target="md-heading-43">5.2.2 实验室与现场数据</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-44" data-target="md-heading-44">第六章：实战优化清单</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-45" data-target="md-heading-45">6.1 加载阶段</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-46" data-target="md-heading-46">6.1.1 压缩与 CDN</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-47" data-target="md-heading-47">6.1.2 图片优化</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-48" data-target="md-heading-48">6.2 渲染阶段</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-49" data-target="md-heading-49">6.2.1 Critical CSS</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-50" data-target="md-heading-50">6.2.2 虚拟列表</a></li><li class="toc-level-3" data-level="3"><a href="#md-heading-51" data-target="md-heading-51">6.3 交互阶段</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-52" data-target="md-heading-52">6.3.1 防抖与节流</a></li><li class="toc-level-4" data-level="4"><a href="#md-heading-53" data-target="md-heading-53">6.3.2 时间切片</a></li><li class="toc-level-2" data-level="2"><a href="#md-heading-54" data-target="md-heading-54">结语</a></li></ul>
+    </div>
+  </div>
+</div>
+<button class="back-to-top" id="backToTop" aria-label="回到顶部" title="回到顶部">
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+<script src="assets/api.js"></script>
+<script src="assets/app.js"></script>
+
+</body>
+</html>

@@ -605,7 +605,7 @@ for (const p of data.posts) {
       ${detailTags ? `<div class="detail-tags">${detailTags}</div>` : ''}
     </article>
     ${postNav}
-    <section class="comments-panel" style="display:none;">
+    <section class="comments-panel">
       ${hasTwikoo() ? renderTwikoo(p) : renderComments(comments, p.slug)}
     </section>
   </div>
