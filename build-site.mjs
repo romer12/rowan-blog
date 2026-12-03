@@ -139,6 +139,10 @@ const ICON_EDIT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" strok
 const ICON_FILES = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>';
 const ICON_LOGOUT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>';
 const ICON_LIST = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>';
+const ICON_LINK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07L11 4.9"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07L13 19.1"/></svg>';
+const ICON_WEIBO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.4" cy="15.2" r="4.6" fill="currentColor"/><path d="M16.4 5.4c2.4.5 3.9 2.4 3.9 4.7M15.7 8.8c1.2.2 1.9 1.1 1.9 2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
+const ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.53 3H21l-7.19 8.21L22 21h-6.56l-4.28-5.6L6.2 21H2.73l7.51-8.58L2 3h6.56l4.03 5.33L17.53 3Zm-1.15 16h1.92L7.7 4.9H5.65L16.38 19Z"/></svg>';
 
 // --- 工具 ---
 function fmtDate(s) {
@@ -273,7 +277,7 @@ function renderTwikoo(postOrPath, title = '评论') {
 
 // --- 页面骨架 ---
 function layout(title, body, opts = {}) {
-  const { active = '', detail = false, toc = [], auth = false, scripts = [], mainClass = '' } = opts;
+  const { active = '', detail = false, toc = [], auth = false, scripts = [], mainClass = '', dandelion = false } = opts;
   const nav = [
     ['index.html', '首页'],
     ['tags.html', '标签'],
@@ -319,7 +323,7 @@ function layout(title, body, opts = {}) {
 <link rel="stylesheet" href="assets/highlight.css">
 </head>
 <body>
-<header class="site-header">
+${dandelion ? '<canvas class="dandelion-bg" id="dandelionBg" aria-hidden="true"></canvas>\n' : ''}<header class="site-header">
   <div class="wrap header-inner">
     <div class="brand-slot">
       <a class="logo" href="index.html"><span class="logo-mark">R</span> Rowan</a>${detail ? `
@@ -340,9 +344,21 @@ ${mobileTOC}
 </button>
 <script src="assets/api.js"></script>
 <script src="assets/app.js"></script>
-${scripts.map(src => `<script src="assets/${src}"></script>`).join("")}
+${dandelion ? '<script src="assets/dandelion.js"></script>\n' : ''}${scripts.map(src => `<script src="assets/${src}"></script>`).join("")}
 </body>
 </html>`;
+}
+
+// 文章底部分享条：复制链接、微博、X。链接在运行时由 app.js 拼上当前地址，
+// 这样同一份 HTML 换域名、换仓库名都不用重建。
+function shareBar(title) {
+  return `<div class="share-bar" data-share-bar data-share-title="${escapeAttr(title)}">
+      <span class="share-bar-label">分享这篇文章</span>
+      <button type="button" class="share-btn" data-share-copy>${ICON_LINK}<span>复制链接</span></button>
+      <a class="share-btn" data-share-weibo href="#" target="_blank" rel="noopener">${ICON_WEIBO}<span>微博</span></a>
+      <a class="share-btn" data-share-x href="#" target="_blank" rel="noopener">${ICON_X}<span>X</span></a>
+      <button type="button" class="share-btn" data-share-native hidden>${ICON_SHARE}<span>系统分享</span></button>
+    </div>`;
 }
 
 function postCard(p) {
@@ -562,7 +578,7 @@ for (let i = 0; i < totalPages; i++) {
 ${sidebar(data, null, false, true)}`;
   fs.writeFileSync(
     path.join(OUT, i === 0 ? 'index.html' : `page-${i + 1}.html`),
-    layout(i === 0 ? '首页' : `首页 · 第 ${i + 1} 页`, homeBody, { active: '首页' })
+    layout(i === 0 ? '首页' : `首页 · 第 ${i + 1} 页`, homeBody, { active: '首页', dandelion: true })
   );
 }
 // 删文章后总页数会变少，旧的 page-N.html 必须清掉，否则线上留下死链
@@ -604,6 +620,7 @@ for (const p of data.posts) {
       ${p.summary ? `<p class="post-lead">${escapeHTML(p.summary)}</p>` : ''}
       <div class="post-content">${html}</div>
       ${detailTags ? `<div class="detail-tags">${detailTags}</div>` : ''}
+      ${shareBar(p.title)}
     </article>
     ${postNav}
     <section class="comments-panel">
