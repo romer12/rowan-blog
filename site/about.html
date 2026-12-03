@@ -38,21 +38,11 @@
 <p>我是 <strong>Rowan</strong>，不知名后端CV程序员，用过PHP（真的只是用过），现在研究GO</p>
 <p>这里记录我在技术学习中的思考、踩过的坑，以及一些工具使用心得。</p>
 </div>
-  <section class="comments-section">
+  <section class="comments-section twikoo-section">
     <h2 class="section-title">留言墙</h2>
-    <div class="comment-list"><div class="comment-item">
-      <div class="comment-avatar" style="background:#00c16a">小</div>
-      <div class="comment-main">
-        <div class="comment-head"><span class="comment-author">小陈</span><span class="comment-time">12天前</span></div>
-        <div class="comment-text">第一篇很赞，收藏了！</div>
-      </div>
-    </div><div class="comment-item">
-      <div class="comment-avatar" style="background:#00c16a">L</div>
-      <div class="comment-main">
-        <div class="comment-head"><span class="comment-author">Lily</span><span class="comment-time">10天前</span></div>
-        <div class="comment-text">路过留个脚印 👋</div>
-      </div>
-    </div></div>
+    <div id="tcomment" class="twikoo-wrap"></div>
+    <script src="https://cdn.jsdelivr.net/npm/twikoo@2.0.19/dist/twikoo.min.js"></script>
+    <script>twikoo.init({"envId":"https://stryker.ccwu.cc","el":"#tcomment","path":"page-about","lang":"zh-CN"});</script>
   </section>
 </div><aside class="sidebar">
     <div class="widget author-card">

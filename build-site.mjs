@@ -253,17 +253,18 @@ function twikooConfig() {
 }
 function hasTwikoo() { return !!twikooConfig(); }
 
-function renderTwikoo(post) {
+function renderTwikoo(postOrPath, title = '评论') {
   const t = twikooConfig();
-  // path 固定成 post-<slug>，换域名、改仓库名、从 /<repo>/ 子路径搬到根域名都不会丢评论
+  // path 固定成 post-<slug> 或自定义页标识，换域名、改仓库名、从 /<repo>/ 子路径搬到根域名都不会丢评论
+  const path = typeof postOrPath === 'string' ? postOrPath : 'post-' + (postOrPath.slug || '');
   const opts = {
     envId: t.envId,
     el: '#tcomment',
-    path: 'post-' + (post.slug || ''),
+    path,
     lang: t.lang || 'zh-CN'
   };
   return `<section class="comments-section twikoo-section">
-    <h2 class="section-title">评论</h2>
+    <h2 class="section-title">${title}</h2>
     <div id="tcomment" class="twikoo-wrap"></div>
     <script src="${TWIKOO_CDN}"></script>
     <script>twikoo.init(${JSON.stringify(opts)});</script>
@@ -696,10 +697,10 @@ fs.writeFileSync(path.join(OUT, 'links.html'), layout('友链', linksBody, { act
 
 // 关于页
 const aboutHTML = renderContent(data.aboutMe || '').html || '<p>正在完善介绍。</p>';
-const aboutBody = `<div class="content-col">
-  <div class="page-head"><h1>关于</h1></div>
-  <div class="post-content about-content">${aboutHTML}</div>
-  <section class="comments-section">
+// 留言墙：配了 twikoo 就走真实留言（独立 path，与文章评论互不混在一起），否则回退静态假数据
+const messageWall = hasTwikoo()
+  ? renderTwikoo('page-about', '留言墙')
+  : `<section class="comments-section">
     <h2 class="section-title">留言墙</h2>
     <div class="comment-list">${(data.messages || []).map(m => `<div class="comment-item">
       ${commentAvatar(m.authorName)}
@@ -708,7 +709,11 @@ const aboutBody = `<div class="content-col">
         <div class="comment-text">${escapeHTML(m.content)}</div>
       </div>
     </div>`).join('')}</div>
-  </section>
+  </section>`;
+const aboutBody = `<div class="content-col">
+  <div class="page-head"><h1>关于</h1></div>
+  <div class="post-content about-content">${aboutHTML}</div>
+  ${messageWall}
 </div>${sidebar(data)}`;
 fs.writeFileSync(path.join(OUT, 'about.html'), layout('关于', aboutBody, { active: '关于' }));
 
