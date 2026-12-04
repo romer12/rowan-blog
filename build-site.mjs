@@ -653,7 +653,7 @@ const tagBody = `<div class="content-col">
   <div class="cat-grid">${tagGroups.map(g => `<section class="cat-group">
     <div class="cat-group-head">
       <h2>${ICON_TAG}${escapeHTML(g.name)} <span>${g.posts.length}</span></h2>
-      <a class="cat-more" href="tag-${g.slug}.html" title="查看 ${escapeAttr(g.name)} 标签的全部文章">更多 ${ICON_ARROW_RIGHT}</a>
+      <a class="cat-more" href="tag-${g.slug}.html" title="查看 ${escapeAttr(g.name)} 标签的全部文章">更多${ICON_ARROW_RIGHT}</a>
     </div>
     ${g.posts.map(p => `<a class="cat-post" href="post-${p.slug}.html">${escapeHTML(p.title)} <time>${fmtDate(p.publishedAt)}</time></a>`).join('')}
   </section>`).join('')}</div>
