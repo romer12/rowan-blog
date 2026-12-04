@@ -147,7 +147,9 @@ a { color: inherit; text-decoration: none; }
 main { padding: 2rem 0 4rem; display: grid; grid-template-columns: minmax(0,1fr) 280px; gap: 2rem; align-items: start; }
 main:not(.detail-layout) { grid-template-columns: minmax(0,1fr) 280px; }
 .content-col { min-width: 0; }
-.sidebar { display: flex; flex-direction: column; gap: 1rem; position: sticky; top: 80px; }
+/* min-width: 0 让侧栏作为 grid item 时可以窄于内容的最小宽度，
+   否则里面的单行省略标题会把栅格轨道顶宽（见 .recommend-title） */
+.sidebar { display: flex; flex-direction: column; gap: 1rem; position: sticky; top: 80px; min-width: 0; }
 /* 详情页侧栏：作者卡 + 目录卡可能高于视口，限高后让目录卡按剩余空间收缩、
    由卡片内部的列表滚动。否则目录底部被视口裁掉，高亮项永远落在屏幕外。 */
 main.detail-layout .sidebar {
@@ -696,7 +698,9 @@ a.post-nav-item:hover .post-nav-title, a.post-nav-item:hover .post-nav-label { c
 
 /* Responsive */
 @media (max-width: 900px) {
-  main, main:not(.detail-layout) { grid-template-columns: 1fr; }
+  /* 单列也必须是 minmax(0,1fr)：写成 1fr 时轨道最小宽度取内容的 min-content，
+     侧栏里的单行省略标题（nowrap）会把轨道顶到比 .wrap 还宽，content-col 跟着溢出 */
+  main, main:not(.detail-layout) { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; }
   /* 平板/手机下详情页：显示右下角固定目录按钮，隐藏侧栏的个人信息卡与目录卡 */
   main.detail-layout .sidebar { display: none; }
