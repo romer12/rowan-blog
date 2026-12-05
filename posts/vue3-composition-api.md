@@ -5,7 +5,7 @@ summary: 从选项式迁移到组合式 API 时，真正提升可维护性的几
 category: 前端
 tags: [前端, Vue]
 views: 96
-author: BlogMe Author
+author: Rowan
 ---
 
 ## 为什么要换

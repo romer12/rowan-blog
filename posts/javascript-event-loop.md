@@ -5,7 +5,7 @@ summary: 通过几个具体例子，理清异步代码真正的执行顺序。
 category: JavaScript
 tags: [JavaScript, 基础]
 views: 152
-author: BlogMe Author
+author: Rowan
 ---
 
 ## 一句话概括

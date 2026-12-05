@@ -337,7 +337,7 @@ ${dandelion ? '<canvas class="dandelion-bg" id="dandelionBg" aria-hidden="true">
   </div>
 </header>
 <main class="wrap ${mainClass || (auth ? 'auth-layout' : (detail ? 'detail-layout' : ''))}">${body}</main>
-<footer class="site-footer"><div class="wrap">Rowan · 内容优先，结构清晰 · 静态站点</div></footer>
+<footer class="site-footer"><div class="wrap">Power by - Rowan</div></footer>
 ${mobileTOC}
 <button class="back-to-top" id="backToTop" aria-label="回到顶部" title="回到顶部">
   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>

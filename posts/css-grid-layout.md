@@ -5,7 +5,7 @@ summary: 用最小的最少代码实现自适应的内容区与侧栏布局。
 category: CSS
 tags: [前端, CSS]
 views: 74
-author: BlogMe Author
+author: Rowan
 ---
 
 ## 基本骨架

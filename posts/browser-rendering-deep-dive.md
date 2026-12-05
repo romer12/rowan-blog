@@ -5,7 +5,7 @@ summary: 一篇把导航、解析、布局、绘制、合成讲透的长文，�
 category: 前端
 tags: [前端, 浏览器, 性能优化]
 views: 301
-author: BlogMe Author
+author: Rowan
 ---
 
 ## 第一章：从输入 URL 开始
