@@ -429,7 +429,7 @@ const ICON_MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" strok
 
 function authorCard(data) {
   const contacts = authorContacts(data);
-  return `<div class="widget author-card">
+  return `<div class="widget author-card box-shadow">
     <div class="author-avatar"><span>R</span></div>
     <h3>Rowan</h3>
     <p class="author-bio">${escapeHTML(plainBio(data.aboutMe))}</p>
@@ -446,7 +446,7 @@ function tagCloudWidget(data) {
   if (!tags.length) return '';
   const counts = {};
   (data.posts || []).forEach(p => (p.tags || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; }));
-  return `<div class="widget tag-cloud-widget">
+  return `<div class="widget tag-cloud-widget box-shadow">
     <h3>标签云</h3>
     <div class="tag-cloud">${tags.map(t => {
       const n = counts[t.name] || 0;
@@ -459,7 +459,7 @@ function tagCloudWidget(data) {
 function recommendWidget(data) {
   const top = [...(data.posts || [])].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
   if (!top.length) return '';
-  return `<div class="widget recommend-widget">
+  return `<div class="widget recommend-widget box-shadow">
     <h3>推荐文章</h3>
     <div class="recommend-list">${top.map(p => `<a class="recommend-item" href="post-${p.slug}.html" title="${escapeAttr(p.title)}"><span class="recommend-title">${escapeHTML(p.title)}</span></a>`).join('')}</div>
   </div>`;
@@ -470,7 +470,7 @@ const ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" str
 const ICON_ARROW_RIGHT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 const ICON_ARROW_LEFT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>';
 function searchWidget() {
-  return `<div class="widget search-widget">
+  return `<div class="widget search-widget box-shadow">
     <h3>搜索</h3>
     <div class="search-form">
       <input type="search" id="siteSearchInput" placeholder="搜索标题、摘要或标签..." autocomplete="off" aria-label="搜索文章">
@@ -571,8 +571,7 @@ for (let i = 0; i < totalPages; i++) {
   const pagePosts = data.posts.slice(i * PAGE_SIZE, (i + 1) * PAGE_SIZE);
   // 「共 N 篇」始终是总数，不是当前页条数；.section-count 由 app.js 在搜索时改写
   const homeBody = `<div class="content-col">
-  <div class="section-head"><h2>最新文章${i ? ` <span class="section-page">第 ${i + 1} 页</span>` : ''}</h2><span class="section-count" data-total="${data.posts.length}">共 ${data.posts.length} 篇</span></div>
-  <div class="post-list">${pagePosts.map(postCard).join('')}</div>
+  <div class="post-list box-shadow">${pagePosts.map(postCard).join('')}</div>
   ${pagerHTML(i, totalPages)}
 </div>
 ${sidebar(data, null, false, true)}`;
