@@ -571,6 +571,7 @@ for (let i = 0; i < totalPages; i++) {
   const pagePosts = data.posts.slice(i * PAGE_SIZE, (i + 1) * PAGE_SIZE);
   // 「共 N 篇」始终是总数，不是当前页条数；.section-count 由 app.js 在搜索时改写
   const homeBody = `<div class="content-col">
+  <div class="section-head"><h2>最新文章${i ? ` <span class="section-page">第 ${i + 1} 页</span>` : ''}</h2><span class="section-count" data-total="${data.posts.length}">共 ${data.posts.length} 篇</span></div>
   <div class="post-list box-shadow">${pagePosts.map(postCard).join('')}</div>
   ${pagerHTML(i, totalPages)}
 </div>
