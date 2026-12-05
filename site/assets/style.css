@@ -482,7 +482,7 @@ a.post-nav-item:hover .post-nav-title, a.post-nav-item:hover .post-nav-label { c
   background: #21262d; border: 1px solid #30363d; color: #c9d1d9;
   font-size: .72rem; padding: .2rem .5rem; border-radius: 5px; cursor: pointer; transition: all .2s;
 }
-.copy-btn:hover { color: #79c0ff; border-color: #79c0ff; }
+.copy-btn:hover { color: var(--link-hover); border-color: var(--link-hover); }
 .copy-btn.done { color: #7ee787; border-color: #7ee787; }
 
 /* Comments */
